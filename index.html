@@ -1,0 +1,2536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Presentation Remote</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📺</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.2/dist/peerjs.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/pptxviewjs/dist/PptxViewJS.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'] },
+          colors: {
+            surface: '#1a1a2e',
+            'surface-dim': '#12122a',
+            'surface-cont': '#1e1e32',
+            'surface-high': '#28283c',
+            'on-surf': '#e6e1e6',
+            'on-surf-var': '#c4c0c8',
+            outline: '#8e8a93',
+            'outline-var': '#44464f',
+            primary: '#00d4ff',
+            'on-primary': '#003542',
+            'primary-cont': '#004d66',
+            'on-primary-cont': '#b3eaff',
+            tertiary: '#00e676',
+            error: '#ff4466',
+          },
+          animation: {
+            'fade-in': 'fadeIn 0.2s ease',
+            'pulse-glow': 'pulseGlow 2s ease-in-out infinite',
+            'pulse-dot': 'pulseDot 2s ease-in-out infinite',
+            'qr-appear': 'qrAppear 0.6s ease-out',
+            'toast-in': 'toastIn 0.3s ease-out',
+            'toast-out': 'toastOut 0.3s ease-in forwards',
+            'fade-up-in': 'fadeUpIn 0.6s ease-out',
+            'modal-in': 'modalIn 0.3s ease-out',
+            'slide-in-right': 'slideInRight 0.3s ease-out',
+            'scanner-pulse': 'scannerPulse 2s ease-in-out infinite',
+            'loading-fill': 'loadingBar 2s ease-in-out forwards',
+            'rotate-in': 'rotateIn 1s ease-out',
+            'pulse-glow-3': 'pulseGlow 3s ease-in-out infinite',
+            'scale-press': 'scalePress 0.15s ease',
+          },
+          keyframes: {
+            fadeIn: {
+              from: { opacity: '0' },
+              to: { opacity: '1' },
+            },
+            pulseGlow: {
+              '0%, 100%': { opacity: '1', filter: 'brightness(1)' },
+              '50%': { opacity: '0.8', filter: 'brightness(1.2)' },
+            },
+            pulseDot: {
+              '0%, 100%': { opacity: '0.6' },
+              '50%': { opacity: '1' },
+            },
+            qrAppear: {
+              from: { transform: 'scale(0.5) rotateY(90deg)', opacity: '0' },
+              to: { transform: 'scale(1) rotateY(0)', opacity: '1' },
+            },
+            toastIn: {
+              from: { transform: 'translateX(100%)', opacity: '0' },
+              to: { transform: 'translateX(0)', opacity: '1' },
+            },
+            toastOut: {
+              from: { transform: 'translateX(0)', opacity: '1' },
+              to: { transform: 'translateX(100%)', opacity: '0' },
+            },
+            fadeUpIn: {
+              from: { transform: 'translateY(20px)', opacity: '0' },
+              to: { transform: 'translateY(0)', opacity: '1' },
+            },
+            modalIn: {
+              from: { transform: 'scale(0.9) translateY(20px)', opacity: '0' },
+              to: { transform: 'scale(1) translateY(0)', opacity: '1' },
+            },
+            slideInRight: {
+              from: { transform: 'translateX(-20px)', opacity: '0' },
+              to: { transform: 'translateX(0)', opacity: '1' },
+            },
+            scannerPulse: {
+              '0%, 100%': { borderColor: '#00d4ff', boxShadow: '0 0 30px rgba(0,212,255,0.3)' },
+              '50%': { borderColor: 'rgba(0,212,255,0.5)', boxShadow: '0 0 50px rgba(0,212,255,0.5)' },
+            },
+            loadingBar: {
+              '0%': { width: '0%' },
+              '50%': { width: '70%' },
+              '100%': { width: '100%' },
+            },
+            rotateIn: {
+              from: { transform: 'scale(0) rotate(-180deg)', opacity: '0' },
+              to: { transform: 'scale(1) rotate(0)', opacity: '1' },
+            },
+            scalePress: {
+              '0%': { transform: 'scale(1)' },
+              '100%': { transform: 'scale(0.88)' },
+            },
+          },
+        },
+      },
+    }
+  </script>
+  <style>
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+    html,body{width:100%;height:100%;overflow:hidden;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;user-select:none;-webkit-user-select:none}
+    body{background:#12122a;color:#e6e1e6;font-family:Inter,-apple-system,BlinkMacSystemFont,sans-serif}
+    body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 80% 60% at 10% 20%,rgba(0,212,255,0.05) 0%,transparent 60%),radial-gradient(ellipse 60% 50% at 90% 80%,rgba(0,136,255,0.03) 0%,transparent 60%);pointer-events:none;z-index:0}
+    .screen{display:none;width:100%;height:100%;position:absolute;top:0;left:0;opacity:0;transition:opacity 400ms ease;z-index:1}
+    .screen.active{display:flex !important;opacity:1 !important}
+    .hidden{display:none !important}
+    .fade-out{opacity:0;transition:opacity .2s ease}
+    .touch-active{transform:scale(0.95) !important;transition:transform .15s ease}
+    ::-webkit-scrollbar{width:6px;height:6px}
+    ::-webkit-scrollbar-track{background:transparent}
+    ::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.08);border-radius:4px}
+    ::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,0.15)}
+    .toast-icon{font-size:18px;flex-shrink:0}
+    #pdf-upload-area.drag-over{border-color:#00d4ff!important;background:rgba(0,212,255,0.03)!important}
+    #viewer-bar{opacity:1;pointer-events:auto}
+    #viewer-bar.hidden-bar{opacity:0;pointer-events:none}
+    #viewer-bottom-bar{opacity:1;pointer-events:auto}
+    #viewer-bottom-bar.hidden-bar{opacity:0;pointer-events:none}
+    #viewer-bar button,#viewer-bottom-bar button{cursor:pointer}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .animate-spin{animation:spin .8s linear infinite}
+  </style>
+</head>
+<body>
+  <!-- Loading Screen -->
+  <div id="loading-screen" class="screen active">
+    <div class="flex flex-col items-center justify-center text-center w-full h-full">
+      <div class="animate-rotate-in">
+        <svg class="w-20 h-20 animate-pulse-glow" viewBox="0 0 80 80" fill="none">
+          <circle cx="40" cy="40" r="36" stroke="url(#lg)" stroke-width="3" fill="none"/>
+          <path d="M28 40 L37 49 L52 32" stroke="url(#lg)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          <defs>
+            <linearGradient id="lg" x1="0" y1="0" x2="80" y2="80">
+              <stop offset="0%" stop-color="#00d4ff"/>
+              <stop offset="100%" stop-color="#0066ff"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+      <h1 class="text-3xl font-extrabold text-primary mb-2 -tracking-[0.3px]">Presentation Remote</h1>
+      <p class="text-sm text-on-surf-var mb-8">Professional Presentation Control</p>
+      <div class="w-52 h-0.5 bg-white/10 rounded overflow-hidden">
+        <div class="loading-bar-fill h-full bg-primary rounded animate-loading-fill"></div>
+      </div>
+      <p class="mt-10 text-xs text-white/20 tracking-widest">Created by Hamza Chaali</p>
+    </div>
+  </div>
+
+  <!-- Role Selection -->
+  <div id="role-selection" class="screen justify-center items-center p-5">
+    <div class="text-center max-w-2xl w-full animate-fade-up-in">
+      <div class="mb-10">
+        <svg class="w-14 h-14 mb-4 mx-auto animate-pulse-glow-3" viewBox="0 0 60 60" fill="none">
+          <circle cx="30" cy="30" r="27" stroke="#00d4ff" stroke-width="2.5" fill="none"/>
+          <path d="M21 30 L28 37 L39 24" stroke="#00d4ff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <h2 class="text-3xl font-extrabold mb-2 bg-gradient-to-r from-white to-white/70 bg-clip-text text-transparent">Choose Your Role</h2>
+        <p class="text-base text-on-surf-var">Select how you want to participate</p>
+      </div>
+      <div class="grid grid-cols-2 gap-4">
+        <div class="role-card group relative p-10 rounded-2xl bg-surface-cont cursor-pointer shadow shadow-black/30 hover:-translate-y-0.5 hover:shadow-lg transition-all overflow-hidden" data-role="presenter" tabindex="0" role="button">
+          <div class="absolute inset-0 bg-primary opacity-0 transition-opacity group-hover:opacity-[0.04]"></div>
+          <div class="w-14 h-14 mx-auto mb-5 text-on-surf-var transition-all group-hover:text-primary group-hover:scale-105">
+            <svg viewBox="0 0 48 48" fill="none">
+              <rect x="4" y="8" width="40" height="28" rx="3" stroke="currentColor" stroke-width="2" fill="none"/>
+              <rect x="18" y="36" width="12" height="4" rx="1" fill="currentColor" opacity="0.5"/>
+              <line x1="24" y1="8" x2="24" y2="4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <circle cx="24" cy="22" r="4" stroke="currentColor" stroke-width="2" fill="none"/>
+              <path d="M18 30 Q24 27 30 30" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/>
+            </svg>
+          </div>
+          <h3 class="text-xl font-bold mb-2 text-on-surf">Presenter</h3>
+          <p class="text-sm text-on-surf-var mb-4 leading-relaxed">Share your screen and control presentations</p>
+          <span class="inline-block px-3 py-1 rounded-full text-xs font-medium bg-surface-high text-on-surf-var">Laptop / Desktop</span>
+        </div>
+        <div class="role-card group relative p-10 rounded-2xl bg-surface-cont cursor-pointer shadow shadow-black/30 hover:-translate-y-0.5 hover:shadow-lg transition-all overflow-hidden" data-role="remote" tabindex="0" role="button">
+          <div class="absolute inset-0 bg-primary opacity-0 transition-opacity group-hover:opacity-[0.04]"></div>
+          <div class="w-14 h-14 mx-auto mb-5 text-on-surf-var transition-all group-hover:text-primary group-hover:scale-105">
+            <svg viewBox="0 0 48 48" fill="none">
+              <rect x="12" y="2" width="24" height="44" rx="4" stroke="currentColor" stroke-width="2" fill="none"/>
+              <rect x="18" y="8" width="12" height="20" rx="1" fill="currentColor" opacity="0.1"/>
+              <circle cx="24" cy="34" r="2" fill="currentColor"/>
+              <line x1="20" y1="40" x2="28" y2="40" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <path d="M16 6 L32 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <h3 class="text-xl font-bold mb-2 text-on-surf">Remote</h3>
+          <p class="text-sm text-on-surf-var mb-4 leading-relaxed">Control presentations from your device</p>
+          <span class="inline-block px-3 py-1 rounded-full text-xs font-medium bg-surface-high text-on-surf-var">Phone / Tablet</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Presenter Dashboard -->
+  <div id="presenter-dashboard" class="screen flex-col">
+    <div class="flex flex-col w-full h-full">
+      <header class="flex items-center justify-between px-6 py-4 shrink-0 border-b border-outline-var/30">
+        <div class="flex items-center gap-3">
+          <svg class="w-8 h-8" viewBox="0 0 32 32" fill="none">
+            <circle cx="16" cy="16" r="14" stroke="#00d4ff" stroke-width="2" fill="none"/>
+            <path d="M11 16 L15 20 L21 12" stroke="#00d4ff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <h2 class="text-lg font-bold text-on-surf">Presenter Mode</h2>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-semibold uppercase tracking-wider text-on-surf-var">Room ID</span>
+          <div class="flex items-center gap-1">
+            <span id="room-id-text" class="text-lg font-bold text-primary tracking-widest">---</span>
+            <button id="copy-room-btn" class="flex items-center justify-center w-9 h-9 rounded-lg text-on-surf-var cursor-pointer transition-all hover:bg-white/[0.06] hover:text-on-surf">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="9" y="9" width="13" height="13" rx="2"/>
+                <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <div id="lan-indicator" class="flex items-center gap-1.5 bg-surface-high px-3 py-1.5 rounded-full">
+            <span class="status-dot inline-block w-2 h-2 rounded-full bg-tertiary shadow shadow-tertiary/40"></span>
+            <span class="status-text text-xs font-medium text-on-surf-var">Online</span>
+          </div>
+          <button id="end-session-btn" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-sm cursor-pointer transition-all bg-error text-white shadow shadow-black/30 hover:shadow-lg active:shadow-sm">End Session</button>
+        </div>
+      </header>
+
+      <div class="flex-1 grid grid-cols-[1fr_280px] overflow-hidden">
+        <!-- Left Panel -->
+        <div class="flex flex-col p-6 overflow-y-auto">
+          <!-- PDF Upload -->
+          <div id="pdf-upload-area" class="flex-1 flex items-center justify-center rounded-2xl border-2 border-dashed border-outline-var/50 cursor-pointer transition-all hover:border-primary/50 hover:bg-primary/[0.03]">
+            <div class="flex flex-col items-center gap-3 text-center">
+              <svg class="w-12 h-12 text-on-surf-var" viewBox="0 0 48 48" fill="none">
+                <path d="M24 6v24M24 6l-8 8M24 6l8 8" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M8 28v8a4 4 0 004 4h24a4 4 0 004-4v-8" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+              </svg>
+              <h3 class="text-lg font-bold text-on-surf">Drop your file here</h3>
+              <p class="text-sm text-on-surf-var">or click to browse</p>
+              <input type="file" id="pdf-file-input" accept=".pdf,.pptx" hidden>
+              <span class="text-xs text-on-surf-var/60">Supports PDF &amp; PPTX presentations</span>
+            </div>
+          </div>
+
+          <!-- Presentation Controls -->
+          <div id="presentation-controls" class="hidden flex flex-col gap-4 p-6">
+            <div class="flex items-center justify-between">
+              <h3 id="pdf-file-name" class="text-base font-bold text-on-surf truncate">Presentation</h3>
+              <div class="flex items-center gap-1">
+                <button id="reload-pdf-btn" class="flex items-center justify-center w-9 h-9 rounded-lg text-on-surf-var cursor-pointer transition-all hover:bg-white/[0.06] hover:text-on-surf" title="Reload PDF">
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M1 4v6h6M23 20v-6h-6" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M20.49 9A9 9 0 005.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 013.51 15" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </button>
+                <button id="fullscreen-btn" class="flex items-center justify-center w-9 h-9 rounded-lg text-on-surf-var cursor-pointer transition-all hover:bg-white/[0.06] hover:text-on-surf" title="Fullscreen">
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M8 3H5a2 2 0 00-2 2v3m18 0V5a2 2 0 00-2-2h-3m0 18h3a2 2 0 002-2v-3M3 16v3a2 2 0 002 2h3"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+            <div class="flex items-center justify-center gap-5">
+              <button id="prev-slide-btn" class="flex items-center justify-center w-12 h-12 rounded-full bg-primary text-on-primary cursor-pointer transition-all shadow shadow-black/30 hover:shadow-lg active:shadow-sm disabled:opacity-30 disabled:cursor-not-allowed disabled:shadow-none" disabled>
+                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <polyline points="15 18 9 12 15 6" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </button>
+              <div class="flex items-center gap-1 text-2xl font-bold text-on-surf tabular-nums">
+                <span id="current-slide-display">0</span>
+                <span class="text-on-surf-var font-normal">/</span>
+                <span id="total-slides-display">0</span>
+              </div>
+              <button id="next-slide-btn" class="flex items-center justify-center w-12 h-12 rounded-full bg-primary text-on-primary cursor-pointer transition-all shadow shadow-black/30 hover:shadow-lg active:shadow-sm disabled:opacity-30 disabled:cursor-not-allowed disabled:shadow-none" disabled>
+                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <polyline points="9 18 15 12 9 6" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </button>
+            </div>
+            <div>
+              <input type="range" id="slide-slider" min="0" max="0" value="0" class="w-full h-1 appearance-none bg-outline-var rounded-full outline-none cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-5 [&::-webkit-slider-thumb]:h-5 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-primary [&::-webkit-slider-thumb]:shadow-[0_2px_6px_rgba(0,0,0,0.3)] [&::-moz-range-thumb]:w-5 [&::-moz-range-thumb]:h-5 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:bg-primary [&::-moz-range-thumb]:border-none [&::-moz-range-thumb]:shadow-[0_2px_6px_rgba(0,0,0,0.3)]">
+            </div>
+            <div class="flex items-center justify-center gap-3">
+              <button id="zoom-out-btn" class="flex items-center justify-center w-9 h-9 rounded-lg bg-white/[0.04] text-on-surf-var cursor-pointer text-base font-semibold transition-all hover:bg-white/[0.08] hover:text-on-surf">-</button>
+              <span id="zoom-level" class="text-xs font-semibold text-on-surf-var min-w-[40px] text-center tabular-nums">100%</span>
+              <button id="zoom-in-btn" class="flex items-center justify-center w-9 h-9 rounded-lg bg-white/[0.04] text-on-surf-var cursor-pointer text-base font-semibold transition-all hover:bg-white/[0.08] hover:text-on-surf">+</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Panel -->
+        <div class="flex flex-col gap-3 p-5 overflow-y-auto border-l border-outline-var/30">
+          <!-- QR Code -->
+          <div class="bg-surface-cont rounded-xl p-4 shadow shadow-black/30">
+            <div class="flex justify-between items-center mb-3">
+              <h4 class="text-sm font-semibold text-on-surf">Quick Connect</h4>
+              <button id="toggle-qr-btn" class="flex items-center justify-center w-8 h-8 rounded-lg bg-white/[0.04] text-on-surf-var cursor-pointer transition-all hover:bg-white/[0.08]">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
+                  <rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
+                </svg>
+              </button>
+            </div>
+            <div id="qr-container" class="flex flex-col items-center gap-2">
+              <div id="qr-code" class="p-2.5 bg-white rounded-lg shadow shadow-black/30 animate-qr-appear"></div>
+              <p class="text-xs text-on-surf-var">Scan to connect as remote</p>
+            </div>
+          </div>
+
+          <!-- Connected Devices -->
+          <div class="flex-1 bg-surface-cont rounded-xl p-4 shadow shadow-black/30 flex flex-col">
+            <div class="flex justify-between items-center mb-4">
+              <h4 class="text-sm font-semibold text-on-surf">Connected Devices</h4>
+              <span id="device-count" class="flex items-center justify-center min-w-[24px] h-6 px-2 rounded-full bg-primary-cont text-on-primary-cont text-xs font-bold">0</span>
+            </div>
+            <div id="devices-list" class="flex-1 overflow-y-auto"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Remote Connect Screen -->
+  <div id="remote-connect" class="screen justify-center items-center p-5">
+    <div class="w-full max-w-md animate-fade-up-in">
+      <div class="bg-surface-cont rounded-2xl p-10 text-center shadow shadow-black/30">
+        <svg class="w-16 h-16 mx-auto mb-5" viewBox="0 0 48 48" fill="none">
+          <rect x="12" y="2" width="24" height="44" rx="4" stroke="#00d4ff" stroke-width="2" fill="none"/>
+          <circle cx="24" cy="34" r="2" fill="#00d4ff"/>
+          <path d="M16 8 L32 8" stroke="#00d4ff" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <h2 class="text-2xl font-bold mb-2 text-on-surf">Connect to Presenter</h2>
+        <p class="text-sm text-on-surf-var mb-7 leading-relaxed">Enter the Room ID shown on the presenter's screen</p>
+        <div class="flex gap-3 mb-4">
+          <input type="text" id="room-id-input" placeholder="Enter Room ID..." maxlength="20" autocomplete="off" spellcheck="false" class="flex-1 px-4 py-3.5 border-2 border-outline-var rounded-lg bg-surface-high text-on-surf text-lg font-bold tracking-widest uppercase outline-none transition-all placeholder:tracking-normal placeholder:font-normal placeholder:text-sm placeholder:text-on-surf-var/50 focus:border-primary focus:ring-[3px] focus:ring-primary/15">
+          <button id="connect-btn" class="btn-connect inline-flex items-center gap-2 px-6 py-3.5 rounded-xl font-semibold text-sm cursor-pointer transition-all bg-primary text-on-primary shadow shadow-black/30 hover:shadow-lg active:shadow-sm disabled:opacity-40 disabled:cursor-not-allowed disabled:shadow-none" disabled>
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="M5 12h14M12 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Connect
+          </button>
+        </div>
+        <button id="scan-qr-btn" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-on-surf-var border border-outline-var cursor-pointer text-sm font-semibold transition-all hover:bg-white/[0.05]">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 7V5a2 2 0 012-2h2M3 17v2a2 2 0 002 2h2M17 3h2a2 2 0 012 2v2M17 21h2a2 2 0 002-2v-2"/>
+            <rect x="7" y="7" width="4" height="4" rx="1"/><rect x="13" y="13" width="4" height="4" rx="1"/>
+          </svg>
+          Scan QR Code
+        </button>
+        <div id="connection-status" class="hidden items-center justify-center gap-2.5 mt-4 px-3 py-3 rounded-lg bg-surface-high text-tertiary text-xs font-medium">
+          <div class="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin"></div>
+          <span>Connecting...</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Remote Control Screen -->
+  <div id="remote-control" class="screen flex-col bg-surface-dim">
+    <div class="flex flex-col w-full h-full max-w-[480px] mx-auto animate-fade-up-in">
+      <!-- Status bar -->
+      <div class="flex justify-between items-center shrink-0 px-6 pt-12 pb-2" style="padding-top:calc(env(safe-area-inset-top,0px) + 48px)">
+        <div class="flex items-center gap-2">
+          <div class="w-2.5 h-2.5 rounded-full bg-tertiary shadow-[0_0_14px_rgba(0,230,118,0.5)] animate-pulse-dot"></div>
+          <span id="remote-room-label" class="text-sm font-medium text-on-surf-var">Connected</span>
+        </div>
+        <div>
+          <span id="remote-slide-indicator" class="px-4 py-1.5 rounded-full bg-surface-high text-sm font-bold tabular-nums text-primary shadow shadow-black/30">0 / 0</span>
+        </div>
+      </div>
+
+      <!-- Slide number hero -->
+      <div class="shrink-0 pt-3 pb-2 text-center">
+        <span id="remote-current-slide" class="text-9xl font-extrabold tabular-nums -tracking-[4px] leading-none text-on-surf">0</span>
+        <div class="text-sm text-on-surf-var font-medium mt-0.5">
+          Slide <span id="remote-total-slides">0</span>
+        </div>
+      </div>
+
+      <!-- Slide preview pill -->
+      <div class="shrink-0 px-6 py-2" id="remote-slide-preview">
+        <div class="flex items-center gap-2 px-5 py-2.5 rounded-full bg-surface-cont shadow shadow-black/30 w-fit mx-auto">
+          <svg class="w-4 h-4 shrink-0 text-on-surf-var/40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <rect x="2" y="4" width="20" height="16" rx="2"/>
+            <line x1="8" y1="4" x2="8" y2="20"/>
+            <line x1="2" y1="10" x2="22" y2="10"/>
+            <line x1="2" y1="14" x2="22" y2="14"/>
+          </svg>
+          <span id="remote-preview-text" class="text-xs text-on-surf-var font-medium">Waiting for presentation...</span>
+        </div>
+      </div>
+
+      <!-- Spacer -->
+      <div class="flex-1 min-h-0"></div>
+
+      <!-- Bottom controls -->
+      <div class="shrink-0 px-5 pt-4 pb-8 bg-surface-cont rounded-t-[28px] shadow shadow-black/30">
+        <!-- Main navigation row -->
+        <div class="flex items-center justify-center gap-4 mb-4">
+          <button id="remote-jump-prev-btn" class="flex flex-col items-center justify-center gap-1 w-16 h-16 rounded-xl bg-surface-high shadow shadow-black/30 border-none cursor-pointer active:scale-[0.9] transition-transform disabled:opacity-20 disabled:cursor-not-allowed disabled:scale-100 disabled:shadow-none" title="-5 slides">
+            <svg class="w-6 h-6 text-on-surf-var" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <polyline points="11 17 6 12 11 7"/><polyline points="18 17 13 12 18 7"/>
+            </svg>
+            <span class="text-[10px] font-semibold text-on-surf-var">-5</span>
+          </button>
+
+          <button id="remote-prev-btn" class="flex flex-col items-center justify-center gap-1 w-[72px] h-[72px] rounded-full bg-surface-high shadow shadow-black/30 border-none cursor-pointer active:scale-[0.9] transition-transform disabled:opacity-20 disabled:cursor-not-allowed disabled:scale-100 disabled:shadow-none" disabled>
+            <svg class="w-7 h-7 text-on-surf" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <polyline points="15 18 9 12 15 6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+
+          <button id="remote-next-btn" class="flex flex-col items-center justify-center gap-1 w-[88px] h-[88px] rounded-full bg-primary text-on-primary border-none cursor-pointer active:scale-[0.88] transition-transform disabled:opacity-25 disabled:cursor-not-allowed disabled:scale-100 disabled:shadow-none shadow-[0_8px_24px_rgba(0,0,0,0.4)] active:shadow-[0_4px_12px_rgba(0,0,0,0.3)]" disabled>
+            <svg class="w-9 h-9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <polyline points="9 18 15 12 9 6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+
+          <button id="remote-jump-next-btn" class="flex flex-col items-center justify-center gap-1 w-16 h-16 rounded-xl bg-surface-high shadow shadow-black/30 border-none cursor-pointer active:scale-[0.9] transition-transform disabled:opacity-20 disabled:cursor-not-allowed disabled:scale-100 disabled:shadow-none" title="+5 slides">
+            <svg class="w-6 h-6 text-on-surf-var" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <polyline points="13 17 18 12 13 7"/><polyline points="6 17 11 12 6 7"/>
+            </svg>
+            <span class="text-[10px] font-semibold text-on-surf-var">+5</span>
+          </button>
+        </div>
+
+        <!-- Extra actions row -->
+        <div class="flex justify-center gap-1">
+          <button id="remote-fullscreen-btn" class="flex items-center gap-1.5 px-4 py-2.5 rounded-lg text-on-surf-var text-xs font-medium border-none cursor-pointer transition-all active:bg-white/[0.05]">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M8 3H5a2 2 0 00-2 2v3m18 0V5a2 2 0 00-2-2h-3m0 18h3a2 2 0 002-2v-3M3 16v3a2 2 0 002 2h3"/>
+            </svg>
+            <span>Fullscreen</span>
+          </button>
+          <button id="remote-disconnect-btn" class="flex items-center gap-1.5 px-4 py-2.5 rounded-lg text-error text-xs font-medium border-none cursor-pointer transition-all active:bg-error/[0.05]">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span>Disconnect</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fullscreen Presentation Viewer -->
+  <div id="presentation-viewer" class="screen viewer-screen bg-black">
+    <div id="viewer-canvas-container" class="absolute inset-0 overflow-hidden">
+      <canvas id="viewer-canvas" class="absolute inset-0 w-full h-full"></canvas>
+      <div class="absolute inset-y-0 left-0 w-1/3 cursor-pointer" id="viewer-nav-left"></div>
+      <div class="absolute inset-y-0 right-0 w-1/3 cursor-pointer" id="viewer-nav-right"></div>
+    </div>
+    <div id="viewer-bar" class="absolute top-0 left-0 right-0 flex items-center justify-between px-5 py-3 bg-gradient-to-b from-black/70 to-transparent z-50 transition-opacity duration-300">
+      <button id="viewer-exit-btn" class="flex items-center justify-center w-10 h-10 rounded-lg bg-white/[0.08] text-white/80 cursor-pointer transition-all hover:bg-white/[0.12]">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M8 3v3a2 2 0 01-2 2H3m18 0h-3a2 2 0 01-2-2V3m0 18v-3a2 2 0 012-2h3M3 16h3a2 2 0 012 2v3"/>
+        </svg>
+      </button>
+      <div class="flex items-center gap-1 text-base font-bold text-white/80 tabular-nums">
+        <span id="viewer-current">0</span>
+        <span class="text-white/40 font-normal">/</span>
+        <span id="viewer-total">0</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="viewer-prev-btn" class="flex items-center justify-center w-10 h-10 rounded-lg bg-white/[0.08] text-white/80 cursor-pointer transition-all hover:bg-white/[0.12]">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <polyline points="15 18 9 12 15 6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        <button id="viewer-next-btn" class="flex items-center justify-center w-10 h-10 rounded-lg bg-white/[0.08] text-white/80 cursor-pointer transition-all hover:bg-white/[0.12]">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <polyline points="9 18 15 12 9 6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+    <div id="viewer-bottom-bar" class="absolute bottom-0 left-0 right-0 flex justify-center pb-6 z-50 transition-opacity duration-300">
+      <button id="viewer-fullscreen-toggle" class="flex items-center justify-center w-10 h-10 rounded-full bg-white/[0.08] text-white/80 cursor-pointer transition-all hover:bg-white/[0.12]">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M8 3H5a2 2 0 00-2 2v3m18 0V5a2 2 0 00-2-2h-3m0 18h3a2 2 0 002-2v-3M3 16v3a2 2 0 002 2h3"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-6 right-6 z-[9999] flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Connection Request Modal -->
+  <div id="connection-modal" class="modal-overlay fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm hidden animate-fade-in">
+    <div class="bg-surface-cont rounded-2xl p-10 text-center max-w-sm w-full shadow-[0_16px_48px_rgba(0,0,0,0.5)] animate-modal-in">
+      <svg class="w-14 h-14 mx-auto mb-4" viewBox="0 0 48 48" fill="none">
+        <circle cx="24" cy="24" r="20" stroke="#00d4ff" stroke-width="2" fill="none"/>
+        <path d="M24 16v8M24 28v0" stroke="#00d4ff" stroke-width="2.5" stroke-linecap="round"/>
+      </svg>
+      <h3 id="connection-modal-title" class="text-xl font-bold mb-2 text-on-surf">New Connection Request</h3>
+      <p id="connection-modal-device" class="text-sm text-on-surf-var mb-6">Unknown Device</p>
+      <div class="flex gap-3 justify-center">
+        <button id="modal-reject-btn" class="inline-flex items-center gap-2 px-7 py-3 rounded-xl font-semibold text-sm cursor-pointer transition-all bg-error text-white shadow shadow-black/30 hover:shadow-lg active:shadow-sm">Reject</button>
+        <button id="modal-accept-btn" class="inline-flex items-center gap-2 px-7 py-3 rounded-xl font-semibold text-sm cursor-pointer transition-all bg-primary text-on-primary shadow shadow-black/30 hover:shadow-lg active:shadow-sm">Accept</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- QR Scanner Modal -->
+  <div id="scanner-modal" class="modal-overlay fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm hidden animate-fade-in">
+    <div class="bg-surface-cont rounded-2xl p-6 max-w-sm w-full shadow-[0_16px_48px_rgba(0,0,0,0.5)] animate-modal-in">
+      <div class="flex justify-between items-center mb-4">
+        <h3 class="text-lg font-bold text-on-surf">Scan QR Code</h3>
+        <button id="scanner-close-btn" class="flex items-center justify-center w-9 h-9 rounded-lg text-on-surf-var cursor-pointer transition-all hover:bg-white/[0.06]">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+      <div class="relative w-full aspect-square rounded-xl overflow-hidden bg-black mb-4">
+        <video id="scanner-video" class="w-full h-full object-cover" autoplay playsinline></video>
+        <canvas id="scanner-canvas" hidden></canvas>
+        <div class="absolute inset-[20%] border-2 border-primary rounded-lg animate-scanner-pulse"></div>
+        <p class="absolute bottom-5 left-1/2 -translate-x-1/2 text-on-surf-var text-xs whitespace-nowrap">Point camera at QR code</p>
+      </div>
+      <button id="scanner-manual-btn" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-on-surf-var border border-outline-var cursor-pointer text-sm font-semibold transition-all hover:bg-white/[0.05]">Enter ID Manually</button>
+    </div>
+  </div>
+<!-- notifications.js -->
+  <script >
+    ;(function () {
+  'use strict';
+
+  const container = document.getElementById('toast-container');
+
+  let audioCtx = null;
+
+  function getAudioContext() {
+    if (!audioCtx) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    return audioCtx;
+  }
+
+  function playTone(frequency, duration, type, volume) {
+    try {
+      const ctx = getAudioContext();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type || 'sine';
+      osc.frequency.setValueAtTime(frequency, ctx.currentTime);
+      gain.gain.setValueAtTime(volume || 0.15, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + duration);
+    } catch (e) {
+      // Audio not available
+    }
+  }
+
+  const Sounds = {
+    connect: function () {
+      playTone(880, 0.15, 'sine', 0.12);
+      setTimeout(function () { playTone(1100, 0.15, 'sine', 0.1); }, 100);
+    },
+    disconnect: function () {
+      playTone(440, 0.2, 'sine', 0.1);
+      setTimeout(function () { playTone(330, 0.3, 'sine', 0.08); }, 150);
+    },
+    slide: function () {
+      playTone(660, 0.08, 'sine', 0.06);
+    },
+    error: function () {
+      playTone(220, 0.3, 'sawtooth', 0.06);
+    },
+    notification: function () {
+      playTone(1000, 0.1, 'sine', 0.08);
+      setTimeout(function () { playTone(1200, 0.1, 'sine', 0.06); }, 80);
+    },
+    request: function () {
+      playTone(600, 0.15, 'sine', 0.1);
+      setTimeout(function () { playTone(800, 0.15, 'sine', 0.08); }, 100);
+      setTimeout(function () { playTone(1000, 0.15, 'sine', 0.06); }, 200);
+    }
+  };
+
+  var borderColors = {
+    success: 'border-l-[4px] border-l-tertiary',
+    error: 'border-l-[4px] border-l-error',
+    info: 'border-l-[4px] border-l-primary',
+    warning: 'border-l-[4px] border-l-[#ffab00]'
+  };
+
+  var icons = {
+    success: '\u2713',
+    error: '\u2717',
+    info: '\u2139',
+    warning: '\u26A0'
+  };
+
+  function show(message, type, duration) {
+    type = type || 'info';
+    duration = duration || 4000;
+
+    var toast = document.createElement('div');
+    toast.className = 'flex items-center gap-3 px-5 py-3.5 rounded-xl bg-surface-cont shadow-[0_4px_12px_rgba(0,0,0,0.35)] pointer-events-auto animate-toast-in max-w-[360px] ' + (borderColors[type] || borderColors.info);
+    toast.innerHTML = '<span class="toast-icon text-lg flex-shrink-0">' + (icons[type] || '') + '</span><span class="text-xs font-medium text-on-surf">' + message + '</span>';
+    container.appendChild(toast);
+
+    if (Sounds[type]) Sounds[type]();
+    if (type === 'request') Sounds.request();
+
+    setTimeout(function () {
+      toast.className = toast.className.replace('animate-toast-in', 'animate-toast-out');
+      setTimeout(function () {
+        if (toast.parentNode) toast.parentNode.removeChild(toast);
+      }, 300);
+    }, duration);
+  }
+
+  window.NotificationSystem = {
+    show: show,
+    success: function (msg, dur) { show(msg, 'success', dur); },
+    error: function (msg, dur) { show(msg, 'error', dur); },
+    info: function (msg, dur) { show(msg, 'info', dur); },
+    warning: function (msg, dur) { show(msg, 'warning', dur); },
+    sounds: Sounds
+  };
+
+})();
+
+  </script>
+  <!-- ui.js -->
+  <script>
+    ;(function () {
+  'use strict';
+
+  const UI = {
+    fullscreenEnabled: function () {
+      return !!(document.fullscreenEnabled || document.webkitFullscreenEnabled || document.mozFullScreenEnabled || document.msFullscreenEnabled);
+    },
+
+    requestFullscreen: function (el) {
+      el = el || document.documentElement;
+      if (el.requestFullscreen) return el.requestFullscreen();
+      if (el.webkitRequestFullscreen) return el.webkitRequestFullscreen();
+      if (el.mozRequestFullScreen) return el.mozRequestFullScreen();
+      if (el.msRequestFullscreen) return el.msRequestFullscreen();
+    },
+
+    exitFullscreen: function () {
+      if (document.exitFullscreen) return document.exitFullscreen();
+      if (document.webkitExitFullscreen) return document.webkitExitFullscreen();
+      if (document.mozCancelFullScreen) return document.mozCancelFullScreen();
+      if (document.msExitFullscreen) return document.msExitFullscreen();
+    },
+
+    isFullscreen: function () {
+      return !!(document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement);
+    },
+
+    addFullscreenListener: function (callback) {
+      document.addEventListener('fullscreenchange', callback);
+      document.addEventListener('webkitfullscreenchange', callback);
+      document.addEventListener('mozfullscreenchange', callback);
+      document.addEventListener('MSFullscreenChange', callback);
+    },
+
+    getDeviceName: function () {
+      const ua = navigator.userAgent;
+      if (/iPhone/.test(ua)) return 'iPhone';
+      if (/iPad/.test(ua)) return 'iPad';
+      if (/Android/.test(ua)) {
+        const match = ua.match(/Android\s+([\d.]+)/);
+        return match ? 'Android ' + match[1] : 'Android';
+      }
+      if (/Windows/.test(ua)) return 'Windows PC';
+      if (/Macintosh/.test(ua)) return 'Mac';
+      if (/Linux/.test(ua)) return 'Linux PC';
+      return 'Unknown Device';
+    },
+
+    getDeviceCategory: function () {
+      const ua = navigator.userAgent;
+      if (/Mobile|Android|iPhone|iPad|iPod/.test(ua)) return 'mobile';
+      if (/Tablet/.test(ua)) return 'tablet';
+      return 'desktop';
+    },
+
+    getBatteryInfo: function () {
+      return new Promise(function (resolve) {
+        if (navigator.getBattery) {
+          navigator.getBattery().then(function (battery) {
+            resolve({
+              level: Math.round(battery.level * 100),
+              charging: battery.charging
+            });
+          }).catch(function () {
+            resolve({ level: null, charging: false });
+          });
+        } else {
+          resolve({ level: null, charging: false });
+        }
+      });
+    },
+
+    vibrate: function (pattern) {
+      if (navigator.vibrate) {
+        navigator.vibrate(pattern || 15);
+      }
+    },
+
+    debounce: function (fn, delay) {
+      let timer;
+      return function () {
+        var context = this;
+        var args = arguments;
+        clearTimeout(timer);
+        timer = setTimeout(function () {
+          fn.apply(context, args);
+        }, delay);
+      };
+    },
+
+    throttle: function (fn, limit) {
+      let inThrottle = false;
+      return function () {
+        var context = this;
+        var args = arguments;
+        if (!inThrottle) {
+          fn.apply(context, args);
+          inThrottle = true;
+          setTimeout(function () { inThrottle = false; }, limit);
+        }
+      };
+    },
+
+    $: function (selector, context) {
+      return (context || document).querySelector(selector);
+    },
+
+    $$: function (selector, context) {
+      return Array.from((context || document).querySelectorAll(selector));
+    },
+
+    showScreen: function (screenId) {
+      document.querySelectorAll('.screen').forEach(function (s) {
+        s.classList.remove('active');
+      });
+      var screen = document.getElementById(screenId);
+      if (screen) {
+        screen.classList.add('active');
+      }
+    },
+
+    formatTime: function (seconds) {
+      var m = Math.floor(seconds / 60);
+      var s = seconds % 60;
+      return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+    }
+  };
+
+  window.PresentationRemote = window.PresentationRemote || {};
+  window.PresentationRemote.UI = UI;
+  window.$ = UI.$;
+  window.$$ = UI.$$;
+
+})();
+  </script>
+  <!-- qr-generator.js -->
+  <script>
+;(function () {
+  'use strict';
+
+  var QR = {
+    instance: null,
+    container: null,
+
+    generate: function (roomId, containerId) {
+      this.container = document.getElementById(containerId);
+      if (!this.container) return;
+
+      this.container.innerHTML = '';
+
+      if (typeof QRCode === 'undefined') {
+        this.container.innerHTML = '<p style="color:var(--text-tertiary);font-size:12px;">QR library loading...</p>';
+        var self = this;
+        var check = setInterval(function () {
+          if (typeof QRCode !== 'undefined') {
+            clearInterval(check);
+            self._create(roomId);
+          }
+        }, 200);
+        return;
+      }
+
+      this._create(roomId);
+    },
+
+    _create: function (roomId) {
+      try {
+        this.instance = new QRCode(this.container, {
+          text: roomId,
+          width: 160,
+          height: 160,
+          colorDark: '#0a0a1a',
+          colorLight: '#ffffff',
+          correctLevel: QRCode.CorrectLevel.H
+        });
+
+        var qrImg = this.container.querySelector('img');
+        if (qrImg) {
+          qrImg.style.width = '160px';
+          qrImg.style.height = '160px';
+        }
+      } catch (e) {
+        console.error('QR generation error:', e);
+        this.container.innerHTML = '<p style="color:var(--text-tertiary);font-size:12px;">Room ID: ' + roomId + '</p>';
+      }
+    },
+
+    refresh: function (roomId) {
+      if (this.container) {
+        this.container.innerHTML = '';
+      }
+      this.generate(roomId, this.container ? this.container.id : 'qr-code');
+    }
+  };
+
+  window.PresentationRemote = window.PresentationRemote || {};
+  window.PresentationRemote.QR = QR;
+
+})();
+    
+  </script>
+  <!-- peer-manager.js -->
+  <script>
+    ;(function () {
+  'use strict';
+
+  function PeerManager() {
+    this.peer = null;
+    this.connections = {};
+    this.isPresenter = false;
+    this.roomId = null;
+    this.onConnectionRequest = null;
+    this.onConnectionAccepted = null;
+    this.onConnectionRejected = null;
+    this.onRemoteCommand = null;
+    this.onRemoteDisconnected = null;
+    this.onRemoteConnected = null;
+    this.onStateChange = null;
+    this.onError = null;
+    this.lanMode = false;
+    this.pendingResolve = null;
+    this.pendingReject = null;
+  }
+
+  PeerManager.prototype.generateRoomId = function () {
+    var chars = '0123456789';
+    var id = '';
+    for (var i = 0; i < 6; i++) {
+      id += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    return id;
+  };
+
+  PeerManager.prototype.createRoom = function () {
+    var self = this;
+    this.isPresenter = true;
+    this.roomId = this.generateRoomId();
+
+    this.peer = new Peer(this.roomId, {
+      debug: 0
+    });
+
+    return new Promise(function (resolve, reject) {
+      var timeout = setTimeout(function () {
+        self._enterLanMode();
+        resolve(self.roomId);
+      }, 5000);
+
+      self.peer.on('open', function (id) {
+        clearTimeout(timeout);
+        self.roomId = id;
+        self.lanMode = false;
+        resolve(id);
+      });
+
+      self.peer.on('connection', function (conn) {
+        self._handleIncomingConnection(conn);
+      });
+
+      self.peer.on('error', function (err) {
+        console.warn('PeerJS error:', err);
+        if (err.type === 'unavailable-id') {
+          self.roomId = self.generateRoomId();
+          reject(new Error('Room ID taken, retrying...'));
+        } else if (err.type === 'network' || err.type === 'disconnected') {
+          self._enterLanMode();
+          resolve(self.roomId);
+        } else {
+          if (self.onError) self.onError(err);
+        }
+      });
+
+      self.peer.on('disconnected', function () {
+        self._enterLanMode();
+      });
+    });
+  };
+
+  PeerManager.prototype._enterLanMode = function () {
+    if (this.lanMode) return;
+    this.lanMode = true;
+    console.log('Entering LAN mode');
+
+    if (this.isPresenter && this.peer && this.roomId) {
+      this.peer.reconnect();
+    }
+
+    if (this.onStateChange) {
+      this.onStateChange({ lanMode: true });
+    }
+
+    NotificationSystem.info('LAN Mode Active - Devices must be on same network', 5000);
+  };
+
+  PeerManager.prototype.connectToRoom = function (roomId) {
+    var self = this;
+    this.isPresenter = false;
+
+    this.roomId = roomId;
+
+    var displayId = 'remote-' + Date.now() + '-' + Math.random().toString(36).substr(2, 4);
+
+    this.peer = new Peer(displayId, {
+      debug: 0
+    });
+
+    return new Promise(function (resolve, reject) {
+      var timeout = setTimeout(function () {
+        self._createDirectConnection(roomId, resolve, reject);
+      }, 4000);
+
+      self.peer.on('open', function () {
+        clearTimeout(timeout);
+        self._createDirectConnection(roomId, resolve, reject);
+      });
+
+      self.peer.on('error', function (err) {
+        clearTimeout(timeout);
+        console.warn('Remote PeerJS error:', err);
+        self._createDirectConnection(roomId, resolve, reject);
+      });
+    });
+  };
+
+  PeerManager.prototype._createDirectConnection = function (roomId, resolve, reject) {
+    var self = this;
+    try {
+      var deviceName = (window.PresentationRemote && window.PresentationRemote.UI) ? window.PresentationRemote.UI.getDeviceName() : 'Unknown';
+      var deviceCategory = (window.PresentationRemote && window.PresentationRemote.UI) ? window.PresentationRemote.UI.getDeviceCategory() : 'desktop';
+      var conn = this.peer.connect(roomId, {
+        reliable: true,
+        serialization: 'json',
+        metadata: {
+          deviceName: deviceName,
+          deviceCategory: deviceCategory
+        }
+      });
+
+      var ui = window.PresentationRemote ? window.PresentationRemote.UI : null;
+
+      conn.on('open', function () {
+        self.connections[roomId] = conn;
+        self._setupConnection(conn, true);
+
+        conn.send({
+          type: 'hello',
+          deviceName: ui ? ui.getDeviceName() : deviceName,
+          deviceCategory: ui ? ui.getDeviceCategory() : deviceCategory,
+          timestamp: Date.now()
+        });
+
+        resolve(conn);
+      });
+
+      var connTimeout = setTimeout(function () {
+        if (!self.connections[roomId]) {
+          reject(new Error('Connection timeout'));
+        }
+      }, 15000);
+
+      conn.on('error', function (err) {
+        clearTimeout(connTimeout);
+        reject(err);
+      });
+
+    } catch (e) {
+      reject(e);
+    }
+  };
+
+  PeerManager.prototype._handleIncomingConnection = function (conn) {
+    var self = this;
+
+    conn.on('data', function (data) {
+      if (data && data.type === 'hello') {
+        var deviceName = data.deviceName || 'Unknown Device';
+        self.connections[conn.peer] = conn;
+        self._setupConnection(conn, false);
+
+        if (self.onConnectionRequest) {
+          self.onConnectionRequest(conn, deviceName, data);
+        }
+
+        self.pendingConn = conn;
+        self.pendingDeviceName = deviceName;
+        self.pendingDeviceData = data;
+      }
+    });
+  };
+
+  PeerManager.prototype._setupConnection = function (conn, isRemote) {
+    var self = this;
+
+    conn.on('data', function (data) {
+      if (!data || !data.type) return;
+
+      switch (data.type) {
+        case 'hello':
+          break;
+
+        case 'command':
+          if (self.isPresenter && self.onRemoteCommand) {
+            self.onRemoteCommand(conn.peer, data);
+          }
+          break;
+
+        case 'state':
+          if (!self.isPresenter && self.onConnectionAccepted) {
+            self.onConnectionAccepted(data);
+          }
+          break;
+
+        case 'approved':
+          if (!self.isPresenter) {
+            NotificationSystem.success('Connected to presenter!');
+            if (self.onConnectionAccepted) {
+              self.onConnectionAccepted(data);
+            }
+          }
+          break;
+
+        case 'rejected':
+          if (!self.isPresenter) {
+            NotificationSystem.error('Connection rejected by presenter');
+            if (self.onConnectionRejected) {
+              self.onConnectionRejected();
+            }
+          }
+          break;
+
+        case 'slide-update':
+          if (!self.isPresenter && self.onRemoteCommand) {
+            self.onRemoteCommand(conn.peer, data);
+          }
+          break;
+      }
+    });
+
+    conn.on('close', function () {
+      delete self.connections[conn.peer];
+      if (self.isPresenter && self.onRemoteDisconnected) {
+        self.onRemoteDisconnected(conn.peer);
+      } else if (!self.isPresenter && self.onConnectionRejected) {
+        self.onConnectionRejected();
+      }
+    });
+
+    conn.on('error', function (err) {
+      console.warn('Connection error:', err);
+    });
+  };
+
+  PeerManager.prototype.acceptConnection = function (conn) {
+    conn.send({
+      type: 'approved',
+      message: 'Connection approved'
+    });
+
+    if (this.onRemoteConnected) {
+      this.onRemoteConnected(conn.peer, this.pendingDeviceName || 'Device', this.pendingDeviceData || {});
+    }
+
+    this.pendingConn = null;
+    this.pendingDeviceName = null;
+    this.pendingDeviceData = null;
+  };
+
+  PeerManager.prototype.rejectConnection = function (conn) {
+    conn.send({
+      type: 'rejected',
+      message: 'Connection rejected'
+    });
+
+    setTimeout(function () {
+      try { conn.close(); } catch (e) {}
+    }, 500);
+
+    this.pendingConn = null;
+    this.pendingDeviceName = null;
+    this.pendingDeviceData = null;
+  };
+
+  PeerManager.prototype.removeRemote = function (peerId) {
+    var conn = this.connections[peerId];
+    if (conn) {
+      try { conn.close(); } catch (e) {}
+      delete this.connections[peerId];
+      if (this.onRemoteDisconnected) {
+        this.onRemoteDisconnected(peerId);
+      }
+    }
+  };
+
+  PeerManager.prototype.broadcast = function (data) {
+    for (var id in this.connections) {
+      if (this.connections.hasOwnProperty(id)) {
+        try {
+          this.connections[id].send(data);
+        } catch (e) {
+          console.warn('Broadcast error to', id, e);
+        }
+      }
+    }
+  };
+
+  PeerManager.prototype.sendCommand = function (command) {
+    if (this.roomId && this.connections[this.roomId]) {
+      try {
+        this.connections[this.roomId].send({
+          type: 'command',
+          action: command.action,
+          page: command.page,
+          timestamp: Date.now()
+        });
+      } catch (e) {
+        console.warn('Send command error:', e);
+      }
+    }
+  };
+
+  PeerManager.prototype.sendSlideUpdate = function (currentSlide, totalSlides) {
+    this.broadcast({
+      type: 'slide-update',
+      currentSlide: currentSlide,
+      totalSlides: totalSlides,
+      timestamp: Date.now()
+    });
+  };
+
+  PeerManager.prototype.disconnect = function () {
+    for (var id in this.connections) {
+      if (this.connections.hasOwnProperty(id)) {
+        try { this.connections[id].close(); } catch (e) {}
+      }
+    }
+    this.connections = {};
+    if (this.peer) {
+      try { this.peer.destroy(); } catch (e) {}
+      this.peer = null;
+    }
+    this.isPresenter = false;
+    this.roomId = null;
+    this.lanMode = false;
+  };
+
+  PeerManager.prototype.isLANMode = function () {
+    return this.lanMode;
+  };
+
+  window.PresentationRemote = window.PresentationRemote || {};
+  window.PresentationRemote.PeerManager = PeerManager;
+
+})();
+  </script>
+  <!-- pdf-renderer.js -->
+  <script>
+    ;(function () {
+  'use strict';
+
+  function PdfRenderer() {
+    this.pdf = null;
+    this.canvases = [];
+    this.currentPage = 0;
+    this.totalPages = 0;
+    this.filename = '';
+    this.zoom = 1;
+    this.baseScale = 1.5;
+    this.onPageChange = null;
+    this.onLoadComplete = null;
+    this.onLoadError = null;
+    this.loaded = false;
+
+    var self = this;
+    this._renderQueue = [];
+    this._rendering = false;
+  }
+
+  PdfRenderer.prototype.load = function (file) {
+    var self = this;
+
+    if (typeof pdfjsLib === 'undefined') {
+      if (this.onLoadError) this.onLoadError('PDF.js library not loaded');
+      return;
+    }
+
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+    this.canvases = [];
+    this.currentPage = 0;
+    this.filename = file.name;
+    this.loaded = false;
+
+    function loadFromBuffer(buffer) {
+      self._originalData = buffer;
+
+      var loadingTask = pdfjsLib.getDocument({ data: buffer });
+
+      loadingTask.promise.then(function (pdf) {
+        self.pdf = pdf;
+        self.totalPages = pdf.numPages;
+        self.loaded = true;
+
+        self._renderAllPages(function () {
+          if (self.onLoadComplete) {
+            self.onLoadComplete(self.totalPages);
+          }
+        });
+
+      }).catch(function (err) {
+        console.error('PDF load error:', err);
+        if (self.onLoadError) self.onLoadError('Failed to load PDF: ' + err.message);
+      });
+    }
+
+    if (file.arrayBuffer) {
+      file.arrayBuffer().then(loadFromBuffer).catch(function () {
+        if (self.onLoadError) self.onLoadError('Failed to read file');
+      });
+    } else {
+      var reader = new FileReader();
+      reader.onload = function (e) {
+        loadFromBuffer(e.target.result);
+      };
+      reader.onerror = function () {
+        if (self.onLoadError) self.onLoadError('Failed to read file');
+      };
+      reader.readAsArrayBuffer(file);
+    }
+  };
+
+  PdfRenderer.prototype._renderAllPages = function (callback) {
+    var self = this;
+    var rendered = 0;
+
+    for (var i = 1; i <= this.totalPages; i++) {
+      (function (pageNum) {
+        self.pdf.getPage(pageNum).then(function (page) {
+          self._renderPage(page, pageNum, function () {
+            rendered++;
+            if (rendered === self.totalPages) {
+              if (callback) callback();
+            }
+          });
+        }).catch(function (err) {
+          console.warn('Page render error:', pageNum, err);
+          rendered++;
+          if (rendered === self.totalPages) {
+            if (callback) callback();
+          }
+        });
+      })(i);
+    }
+  };
+
+  PdfRenderer.prototype._renderPage = function (page, pageNum, callback) {
+    var self = this;
+    var viewport = page.getViewport({ scale: this.baseScale * this.zoom });
+    var canvas = document.createElement('canvas');
+    var context = canvas.getContext('2d');
+
+    canvas.width = viewport.width;
+    canvas.height = viewport.height;
+    canvas.dataset.page = pageNum;
+
+    var renderContext = {
+      canvasContext: context,
+      viewport: viewport
+    };
+
+    page.render(renderContext).promise.then(function () {
+      self.canvases[pageNum - 1] = canvas;
+      if (callback) callback();
+    }).catch(function (err) {
+      console.warn('Render failed for page', pageNum, err);
+
+      canvas.width = viewport.width;
+      canvas.height = viewport.height;
+      var ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#1a1a2e';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '24px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Slide ' + pageNum, canvas.width / 2, canvas.height / 2);
+
+      self.canvases[pageNum - 1] = canvas;
+      if (callback) callback();
+    });
+  };
+
+  PdfRenderer.prototype.goToPage = function (page) {
+    if (!this.loaded || page < 0 || page >= this.totalPages) return false;
+    this.currentPage = page;
+    if (this.onPageChange) this.onPageChange(page, this.totalPages);
+    return true;
+  };
+
+  PdfRenderer.prototype.nextPage = function () {
+    if (this.currentPage < this.totalPages - 1) {
+      return this.goToPage(this.currentPage + 1);
+    }
+    return false;
+  };
+
+  PdfRenderer.prototype.prevPage = function () {
+    if (this.currentPage > 0) {
+      return this.goToPage(this.currentPage - 1);
+    }
+    return false;
+  };
+
+  PdfRenderer.prototype.getCurrentCanvas = function () {
+    return this.canvases[this.currentPage] || null;
+  };
+
+  PdfRenderer.prototype.getPageCanvas = function (page) {
+    return this.canvases[page] || null;
+  };
+
+  PdfRenderer.prototype.setZoom = function (zoom) {
+    this.zoom = Math.max(0.25, Math.min(4, zoom));
+    return this.zoom;
+  };
+
+  PdfRenderer.prototype.zoomIn = function () {
+    return this.setZoom(this.zoom + 0.25);
+  };
+
+  PdfRenderer.prototype.zoomOut = function () {
+    return this.setZoom(this.zoom - 0.25);
+  };
+
+  PdfRenderer.prototype.reRender = function (callback) {
+    if (!this.pdf) return;
+
+    var self = this;
+    var file = this.filename;
+
+    this.pdf.destroy();
+    this.pdf = null;
+    this.canvases = [];
+    this.loaded = false;
+
+    setTimeout(function () {
+      var loadingTask = pdfjsLib.getDocument({ data: self._originalData });
+      loadingTask.promise.then(function (pdf) {
+        self.pdf = pdf;
+        self.totalPages = pdf.numPages;
+        self.loaded = true;
+        self._renderAllPages(function () {
+          if (callback) callback(self.totalPages);
+        });
+      });
+    }, 100);
+  };
+
+  PdfRenderer.prototype.destroy = function () {
+    if (this.pdf) {
+      try { this.pdf.destroy(); } catch (e) {}
+    }
+    this.canvases = [];
+    this.pdf = null;
+    this.loaded = false;
+    this.currentPage = 0;
+    this.totalPages = 0;
+  };
+
+  window.PresentationRemote = window.PresentationRemote || {};
+  window.PresentationRemote.PdfRenderer = PdfRenderer;
+
+})();
+  </script>
+  <!-- pptx-renderer.js -->
+  <script>
+    ;(function () {
+  'use strict';
+
+  function PptxRenderer() {
+    this.canvases = [];
+    this.currentPage = 0;
+    this.totalPages = 0;
+    this.filename = '';
+    this.zoom = 1;
+    this.onPageChange = null;
+    this.onLoadComplete = null;
+    this.onLoadError = null;
+    this.loaded = false;
+    this._viewer = null;
+  }
+
+  PptxRenderer.prototype.load = function (file) {
+    var self = this;
+
+    if (typeof PptxViewJS === 'undefined' || !PptxViewJS.PPTXViewer) {
+      if (this.onLoadError) this.onLoadError('PptxViewJS library not loaded');
+      return;
+    }
+
+    this.canvases = [];
+    this.currentPage = 0;
+    this.filename = file.name;
+    this.loaded = false;
+
+    if (file.arrayBuffer) {
+      file.arrayBuffer().then(function (arrayBuffer) {
+        self._originalData = arrayBuffer;
+        self._loadFromBuffer(arrayBuffer);
+      }).catch(function () {
+        if (self.onLoadError) self.onLoadError('Failed to read file');
+      });
+    } else {
+      var reader = new FileReader();
+      reader.onload = function (e) {
+        self._originalData = e.target.result;
+        self._loadFromBuffer(e.target.result);
+      };
+      reader.onerror = function () {
+        if (self.onLoadError) self.onLoadError('Failed to read file');
+      };
+      reader.readAsArrayBuffer(file);
+    }
+  };
+
+  PptxRenderer.prototype._loadFromBuffer = function (buffer) {
+    var self = this;
+
+    var tempCanvas = document.createElement('canvas');
+    var viewer;
+
+    try {
+      viewer = new PptxViewJS.PPTXViewer({ canvas: tempCanvas });
+    } catch (e) {
+      if (this.onLoadError) this.onLoadError('Failed to create PPTX viewer: ' + e.message);
+      return;
+    }
+
+    this._viewer = viewer;
+
+    viewer.loadFile(buffer).then(function () {
+      var slideCount = viewer.getSlideCount();
+      self.totalPages = slideCount;
+
+      if (slideCount === 0) {
+        self.loaded = true;
+        if (self.onLoadComplete) self.onLoadComplete(0);
+        return;
+      }
+
+      self._renderAllSlides(viewer, 0, function () {
+        self.loaded = true;
+        if (self.onLoadComplete) self.onLoadComplete(self.totalPages);
+      });
+
+    }).catch(function (err) {
+      console.error('PPTX load error:', err);
+      if (self.onLoadError) self.onLoadError('Failed to load PPTX: ' + (err.message || err));
+    });
+  };
+
+  PptxRenderer.prototype._renderAllSlides = function (viewer, index, callback) {
+    var self = this;
+    if (index >= this.totalPages) {
+      if (callback) callback();
+      return;
+    }
+
+    self._renderSlide(viewer, index, 0, function () {
+      self._renderAllSlides(viewer, index + 1, callback);
+    });
+  };
+
+  PptxRenderer.prototype._renderSlide = function (viewer, idx, retries, callback) {
+    var self = this;
+    var canvas = document.createElement('canvas');
+    canvas.width = 1920;
+    canvas.height = 1080;
+
+    viewer.render(canvas, { slideIndex: idx }).then(function () {
+      canvas.dataset.page = idx + 1;
+
+      if (canvas.width <= 10 || canvas.height <= 10) {
+        var fallback = document.createElement('canvas');
+        fallback.width = 1280;
+        fallback.height = 720;
+        fallback.dataset.page = idx + 1;
+        var ctx = fallback.getContext('2d');
+        ctx.fillStyle = '#1a1a2e';
+        ctx.fillRect(0, 0, fallback.width, fallback.height);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '24px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Slide ' + (idx + 1), fallback.width / 2, fallback.height / 2);
+        self.canvases[idx] = fallback;
+      } else {
+        self.canvases[idx] = canvas;
+      }
+
+      if (callback) callback();
+
+    }).catch(function () {
+      if (retries < 2) {
+        self._renderSlide(viewer, idx, retries + 1, callback);
+      } else {
+        var fallback = document.createElement('canvas');
+        fallback.width = 1280;
+        fallback.height = 720;
+        fallback.dataset.page = idx + 1;
+        var ctx = fallback.getContext('2d');
+        ctx.fillStyle = '#1a1a2e';
+        ctx.fillRect(0, 0, fallback.width, fallback.height);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '24px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Slide ' + (idx + 1), fallback.width / 2, fallback.height / 2);
+        self.canvases[idx] = fallback;
+        if (callback) callback();
+      }
+    });
+  };
+
+  PptxRenderer.prototype.goToPage = function (page) {
+    if (!this.loaded || page < 0 || page >= this.totalPages) return false;
+    this.currentPage = page;
+    if (this.onPageChange) this.onPageChange(page, this.totalPages);
+    return true;
+  };
+
+  PptxRenderer.prototype.nextPage = function () {
+    if (this.currentPage < this.totalPages - 1) {
+      return this.goToPage(this.currentPage + 1);
+    }
+    return false;
+  };
+
+  PptxRenderer.prototype.prevPage = function () {
+    if (this.currentPage > 0) {
+      return this.goToPage(this.currentPage - 1);
+    }
+    return false;
+  };
+
+  PptxRenderer.prototype.getCurrentCanvas = function () {
+    return this.canvases[this.currentPage] || null;
+  };
+
+  PptxRenderer.prototype.getPageCanvas = function (page) {
+    return this.canvases[page] || null;
+  };
+
+  PptxRenderer.prototype.setZoom = function (zoom) {
+    this.zoom = Math.max(0.25, Math.min(4, zoom));
+    return this.zoom;
+  };
+
+  PptxRenderer.prototype.zoomIn = function () {
+    return this.setZoom(this.zoom + 0.25);
+  };
+
+  PptxRenderer.prototype.zoomOut = function () {
+    return this.setZoom(this.zoom - 0.25);
+  };
+
+  PptxRenderer.prototype.reRender = function (callback) {
+    if (!this._originalData) return;
+
+    var self = this;
+    this.canvases = [];
+    this.loaded = false;
+
+    setTimeout(function () {
+      self._loadFromBuffer(self._originalData);
+    }, 100);
+  };
+
+  PptxRenderer.prototype.destroy = function () {
+    this.canvases = [];
+    this._viewer = null;
+    this.loaded = false;
+    this.currentPage = 0;
+    this.totalPages = 0;
+  };
+
+  window.PresentationRemote = window.PresentationRemote || {};
+  window.PresentationRemote.PptxRenderer = PptxRenderer;
+
+})();
+
+  </script>
+  <script>
+    ;(function () {
+  'use strict';
+
+  var UI = window.PresentationRemote.UI;
+  var PeerManager = window.PresentationRemote.PeerManager;
+  var PdfRenderer = window.PresentationRemote.PdfRenderer;
+  var PptxRenderer = window.PresentationRemote.PptxRenderer;
+  var QR = window.PresentationRemote.QR;
+
+  var Notify = window.NotificationSystem;
+
+  var peerManager = new PeerManager();
+  var pdfRenderer = new PdfRenderer();
+  var pptxRenderer = new PptxRenderer();
+  var currentRenderer = null;
+
+  var state = {
+    role: null,
+    connected: false,
+    currentSlide: 0,
+    totalSlides: 0,
+    devices: {},
+    remoteConnected: false
+  };
+
+  function init() {
+    setupLoadingScreen();
+    setupRoleSelection();
+    setupPresenterEvents();
+    setupRemoteEvents();
+    setupViewerEvents();
+    setupKeyboardShortcuts();
+
+    setTimeout(function () {
+      showScreen('role-selection');
+    }, 2500);
+  }
+
+  function setupLoadingScreen() {
+    var barFill = document.querySelector('.loading-bar-fill');
+    if (barFill) {
+      barFill.addEventListener('animationend', function () {
+        // Transition handled by timeout below
+      });
+    }
+  }
+
+  function setupRoleSelection() {
+    var cards = document.querySelectorAll('.role-card');
+    cards.forEach(function (card) {
+      card.addEventListener('click', function () {
+        var role = this.dataset.role;
+        selectRole(role);
+      });
+      card.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          selectRole(this.dataset.role);
+        }
+      });
+    });
+  }
+
+  function selectRole(role) {
+    state.role = role;
+    if (role === 'presenter') {
+      initPresenter();
+    } else {
+      showScreen('remote-connect');
+    }
+  }
+
+  function showScreen(screenId) {
+    UI.showScreen(screenId);
+  }
+
+  function initPresenter() {
+    showScreen('presenter-dashboard');
+    setupPDFUpload();
+
+    Notify.info('Creating presentation room...');
+
+    peerManager.onConnectionRequest = function (conn, deviceName, data) {
+      showConnectionModal(conn, deviceName);
+    };
+
+    peerManager.onRemoteConnected = function (peerId, deviceName, data) {
+      if (!state.devices[peerId]) {
+        state.devices[peerId] = {
+          name: deviceName,
+          connected: true,
+          peerId: peerId,
+          data: data
+        };
+        updateDevicesList();
+        Notify.success(deviceName + ' connected');
+        Notify.sounds.connect();
+      }
+    };
+
+    peerManager.onRemoteDisconnected = function (peerId) {
+      var device = state.devices[peerId];
+      if (device) {
+        delete state.devices[peerId];
+        updateDevicesList();
+        Notify.info((device.name || 'Device') + ' disconnected');
+        Notify.sounds.disconnect();
+      }
+    };
+
+    peerManager.onRemoteCommand = function (peerId, command) {
+      handleRemoteCommand(command);
+    };
+
+    peerManager.onStateChange = function (change) {
+      if (change.lanMode) {
+        document.querySelector('.status-text').textContent = 'LAN Mode';
+        document.querySelector('.status-dot').style.background = '#ffab00';
+        document.querySelector('.status-dot').style.boxShadow = '0 0 8px rgba(255,171,0,0.3)';
+      }
+    };
+
+    peerManager.onError = function (err) {
+      console.warn('Peer error:', err);
+    };
+
+    peerManager.createRoom().then(function (roomId) {
+      document.getElementById('room-id-text').textContent = roomId;
+      QR.generate(roomId, 'qr-code');
+      Notify.success('Room created: ' + roomId);
+      Notify.sounds.connect();
+    }).catch(function (err) {
+      Notify.error('Failed to create room: ' + err.message);
+    });
+  }
+
+  function setupPDFUpload() {
+    var uploadArea = document.getElementById('pdf-upload-area');
+    var fileInput = document.getElementById('pdf-file-input');
+
+    uploadArea.addEventListener('click', function () {
+      fileInput.click();
+    });
+
+    uploadArea.addEventListener('dragover', function (e) {
+      e.preventDefault();
+      this.classList.add('drag-over');
+    });
+
+    uploadArea.addEventListener('dragleave', function () {
+      this.classList.remove('drag-over');
+    });
+
+    uploadArea.addEventListener('drop', function (e) {
+      e.preventDefault();
+      this.classList.remove('drag-over');
+      var files = e.dataTransfer.files;
+      if (files.length > 0) {
+        var file = files[0];
+        if (file.type === 'application/pdf' || file.name.match(/\.pptx$/i)) {
+          loadPresentation(file);
+        }
+      }
+    });
+
+    fileInput.addEventListener('change', function () {
+      if (this.files.length > 0) {
+        loadPresentation(this.files[0]);
+      }
+    });
+  }
+
+  function loadPresentation(file) {
+    var isPptx = file.name.match(/\.pptx$/i);
+    if (isPptx) {
+      loadPPTX(file);
+    } else {
+      loadPDF(file);
+    }
+  }
+
+  function loadPDF(file) {
+    Notify.info('Loading PDF: ' + file.name);
+
+    currentRenderer = pdfRenderer;
+
+    pdfRenderer.destroy();
+    pdfRenderer.onLoadComplete = function (totalPages) {
+      state.totalSlides = totalPages;
+      state.currentSlide = 0;
+
+      document.getElementById('pdf-upload-area') && document.getElementById('pdf-upload-area').classList.add('hidden');
+      document.getElementById('presentation-controls').classList.remove('hidden');
+      document.getElementById('pdf-file-name').textContent = file.name;
+
+      updateSlideInfo();
+      showSlide(0);
+
+      Notify.success('Loaded ' + totalPages + ' slides');
+    };
+
+    pdfRenderer.onPageChange = function (page, total) {
+      state.currentSlide = page;
+      state.totalSlides = total;
+      updateSlideInfo();
+      showSlide(page);
+      broadcastSlideState();
+    };
+
+    pdfRenderer.onLoadError = function (err) {
+      Notify.error(err);
+    };
+
+    pdfRenderer.load(file);
+  }
+
+  function loadPPTX(file) {
+    Notify.info('Loading PPTX: ' + file.name);
+
+    currentRenderer = pptxRenderer;
+
+    pptxRenderer.destroy();
+    pptxRenderer.onLoadComplete = function (totalPages) {
+      state.totalSlides = totalPages;
+      state.currentSlide = 0;
+
+      document.getElementById('pdf-upload-area') && document.getElementById('pdf-upload-area').classList.add('hidden');
+      document.getElementById('presentation-controls').classList.remove('hidden');
+      document.getElementById('pdf-file-name').textContent = file.name;
+
+      updateSlideInfo();
+      showSlide(0);
+
+      Notify.success('Loaded ' + totalPages + ' slides');
+    };
+
+    pptxRenderer.onPageChange = function (page, total) {
+      state.currentSlide = page;
+      state.totalSlides = total;
+      updateSlideInfo();
+      showSlide(page);
+      broadcastSlideState();
+    };
+
+    pptxRenderer.onLoadError = function (err) {
+      Notify.error(err);
+    };
+
+    pptxRenderer.load(file);
+  }
+
+  function updateSlideInfo() {
+    document.getElementById('current-slide-display').textContent = state.currentSlide + 1;
+    document.getElementById('total-slides-display').textContent = state.totalSlides;
+    document.getElementById('slide-slider').max = state.totalSlides - 1;
+    document.getElementById('slide-slider').value = state.currentSlide;
+    document.getElementById('prev-slide-btn').disabled = state.currentSlide <= 0;
+    document.getElementById('next-slide-btn').disabled = state.currentSlide >= state.totalSlides - 1;
+  }
+
+  function showSlide(page) {
+    var renderer = currentRenderer || pdfRenderer;
+    var canvas = renderer.getCurrentCanvas();
+    if (!canvas) return;
+
+    var viewerCanvas = document.getElementById('viewer-canvas');
+    var container = document.getElementById('viewer-canvas-container');
+
+    container.classList.add('fade-out');
+    setTimeout(function () {
+      viewerCanvas.width = canvas.width;
+      viewerCanvas.height = canvas.height;
+      var ctx = viewerCanvas.getContext('2d');
+      ctx.clearRect(0, 0, viewerCanvas.width, viewerCanvas.height);
+      ctx.drawImage(canvas, 0, 0);
+      container.classList.remove('fade-out');
+    }, 200);
+  }
+
+  function broadcastSlideState() {
+    peerManager.sendSlideUpdate(state.currentSlide, state.totalSlides);
+  }
+
+  function handleRemoteCommand(command) {
+    var renderer = currentRenderer || pdfRenderer;
+    switch (command.action) {
+      case 'next':
+        if (renderer.nextPage()) {
+          Notify.sounds.slide();
+          broadcastSlideState();
+        }
+        break;
+      case 'prev':
+        if (renderer.prevPage()) {
+          Notify.sounds.slide();
+          broadcastSlideState();
+        }
+        break;
+      case 'jump':
+        if (command.page !== undefined) {
+          renderer.goToPage(command.page);
+          broadcastSlideState();
+        }
+        break;
+    }
+  }
+
+  function getRenderer() {
+    return currentRenderer || pdfRenderer;
+  }
+
+  function setupPresenterEvents() {
+    document.getElementById('copy-room-btn').addEventListener('click', function () {
+      var roomText = document.getElementById('room-id-text').textContent;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(roomText).then(function () {
+          Notify.success('Room ID copied!');
+        }).catch(function () {
+          fallbackCopy(roomText);
+        });
+      } else {
+        fallbackCopy(roomText);
+      }
+    });
+
+    document.getElementById('prev-slide-btn').addEventListener('click', function () {
+      var r = getRenderer();
+      if (r.prevPage()) {
+        broadcastSlideState();
+        Notify.sounds.slide();
+      }
+    });
+
+    document.getElementById('next-slide-btn').addEventListener('click', function () {
+      var r = getRenderer();
+      if (r.nextPage()) {
+        broadcastSlideState();
+        Notify.sounds.slide();
+      }
+    });
+
+    document.getElementById('slide-slider').addEventListener('input', function () {
+      var page = parseInt(this.value);
+      getRenderer().goToPage(page);
+      broadcastSlideState();
+    });
+
+    document.getElementById('zoom-out-btn').addEventListener('click', function () {
+      var zoom = getRenderer().zoomOut();
+      document.getElementById('zoom-level').textContent = Math.round(zoom * 100) + '%';
+      showSlide(state.currentSlide);
+    });
+
+    document.getElementById('zoom-in-btn').addEventListener('click', function () {
+      var zoom = getRenderer().zoomIn();
+      document.getElementById('zoom-level').textContent = Math.round(zoom * 100) + '%';
+      showSlide(state.currentSlide);
+    });
+
+    document.getElementById('fullscreen-btn').addEventListener('click', function () {
+      var viewerScreen = document.getElementById('presentation-viewer');
+      UI.showScreen('presentation-viewer');
+      document.getElementById('viewer-current').textContent = state.currentSlide + 1;
+      document.getElementById('viewer-total').textContent = state.totalSlides;
+
+      var r = getRenderer();
+      if (r.getCurrentCanvas()) {
+        showSlide(state.currentSlide);
+      }
+
+      UI.requestFullscreen(viewerScreen);
+    });
+
+    document.getElementById('end-session-btn').addEventListener('click', function () {
+      peerManager.disconnect();
+      pdfRenderer.destroy();
+      pptxRenderer.destroy();
+      currentRenderer = null;
+      state.devices = {};
+      updateDevicesList();
+      showScreen('role-selection');
+      Notify.info('Session ended');
+    });
+
+    document.getElementById('reload-pdf-btn').addEventListener('click', function () {
+      var r = getRenderer();
+      Notify.info('Reloading presentation...');
+      r.reRender(function () {
+        updateSlideInfo();
+        showSlide(state.currentSlide);
+        Notify.success('Presentation re-rendered');
+      });
+    });
+  }
+
+  function setupRemoteEvents() {
+    var roomInput = document.getElementById('room-id-input');
+    var connectBtn = document.getElementById('connect-btn');
+
+    roomInput.addEventListener('input', function () {
+      var val = this.value.trim().toUpperCase();
+      this.value = val;
+      connectBtn.disabled = val.length < 4;
+    });
+
+    roomInput.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' && !connectBtn.disabled) {
+        connectToRoom(this.value.trim());
+      }
+    });
+
+    connectBtn.addEventListener('click', function () {
+      connectToRoom(roomInput.value.trim());
+    });
+
+    document.getElementById('remote-prev-btn').addEventListener('click', function () {
+      sendRemoteCommand('prev');
+      UI.vibrate(10);
+    });
+
+    document.getElementById('remote-next-btn').addEventListener('click', function () {
+      sendRemoteCommand('next');
+      UI.vibrate(15);
+    });
+
+    document.getElementById('remote-jump-prev-btn').addEventListener('click', function () {
+      var target = Math.max(0, state.currentSlide - 5);
+      sendRemoteCommand('jump', target);
+      UI.vibrate(10);
+    });
+
+    document.getElementById('remote-jump-next-btn').addEventListener('click', function () {
+      var target = Math.min(state.totalSlides - 1, state.currentSlide + 5);
+      sendRemoteCommand('jump', target);
+      UI.vibrate(10);
+    });
+
+    document.getElementById('remote-fullscreen-btn').addEventListener('click', function () {
+      if (UI.isFullscreen()) {
+        UI.exitFullscreen();
+      } else {
+        UI.requestFullscreen(document.querySelector('.remote-android'));
+      }
+    });
+
+    document.getElementById('remote-disconnect-btn').addEventListener('click', function () {
+      peerManager.disconnect();
+      state.remoteConnected = false;
+      state.currentSlide = 0;
+      state.totalSlides = 0;
+      showScreen('remote-connect');
+      Notify.info('Disconnected');
+    });
+
+    document.getElementById('scan-qr-btn').addEventListener('click', function () {
+      document.getElementById('scanner-modal').classList.remove('hidden');
+      startQRScanner();
+    });
+
+    document.getElementById('scanner-close-btn').addEventListener('click', function () {
+      stopQRScanner();
+      document.getElementById('scanner-modal').classList.add('hidden');
+    });
+
+    document.getElementById('scanner-manual-btn').addEventListener('click', function () {
+      stopQRScanner();
+      document.getElementById('scanner-modal').classList.add('hidden');
+      document.getElementById('room-id-input').focus();
+    });
+
+    // Connection modal actions
+    document.getElementById('modal-accept-btn').addEventListener('click', function () {
+      if (peerManager.pendingConn) {
+        peerManager.acceptConnection(peerManager.pendingConn);
+        document.getElementById('connection-modal').classList.add('hidden');
+      }
+    });
+
+    document.getElementById('modal-reject-btn').addEventListener('click', function () {
+      if (peerManager.pendingConn) {
+        peerManager.rejectConnection(peerManager.pendingConn);
+        document.getElementById('connection-modal').classList.add('hidden');
+      }
+    });
+  }
+
+  function connectToRoom(roomId) {
+    if (!roomId) return;
+
+    document.getElementById('connection-status').classList.remove('hidden');
+    document.querySelector('.btn-connect').disabled = true;
+
+    peerManager.onConnectionAccepted = function (data) {
+      state.remoteConnected = true;
+      if (data) {
+        state.currentSlide = data.currentSlide || 0;
+        state.totalSlides = data.totalSlides || 0;
+      }
+      showRemoteControl();
+    };
+
+    peerManager.onConnectionRejected = function () {
+      document.getElementById('connection-status').classList.add('hidden');
+      document.querySelector('.btn-connect').disabled = false;
+      state.remoteConnected = false;
+    };
+
+    peerManager.onRemoteCommand = function (peerId, data) {
+      if (data.type === 'slide-update') {
+        state.currentSlide = data.currentSlide || 0;
+        state.totalSlides = data.totalSlides || 0;
+        updateRemoteUI();
+      }
+    };
+
+    peerManager.connectToRoom(roomId).then(function (conn) {
+      // Connection established, waiting for approval
+      Notify.info('Connected! Waiting for approval...');
+    }).catch(function (err) {
+      document.getElementById('connection-status').classList.add('hidden');
+      document.querySelector('.btn-connect').disabled = false;
+      Notify.error('Connection failed: ' + (err.message || 'Unknown error'));
+    });
+  }
+
+  function showRemoteControl() {
+    showScreen('remote-control');
+    document.getElementById('connection-status').classList.add('hidden');
+    document.querySelector('.btn-connect').disabled = false;
+    updateRemoteUI();
+  }
+
+  function updateRemoteUI() {
+    document.getElementById('remote-current-slide').textContent = state.currentSlide + 1;
+    document.getElementById('remote-total-slides').textContent = state.totalSlides;
+    document.getElementById('remote-slide-indicator').textContent = (state.currentSlide + 1) + ' / ' + state.totalSlides;
+
+    document.getElementById('remote-prev-btn').disabled = state.currentSlide <= 0;
+    document.getElementById('remote-next-btn').disabled = state.currentSlide >= state.totalSlides - 1;
+    document.getElementById('remote-jump-prev-btn').disabled = state.currentSlide <= 0;
+    document.getElementById('remote-jump-next-btn').disabled = state.currentSlide >= state.totalSlides - 1;
+
+    // Update slide preview text
+    var previewText = document.getElementById('remote-preview-text');
+    if (previewText) {
+      if (state.totalSlides > 0) {
+        previewText.textContent = 'Slide ' + (state.currentSlide + 1) + ' of ' + state.totalSlides;
+      } else {
+        previewText.textContent = 'Waiting for presentation...';
+      }
+    }
+  }
+
+  function sendRemoteCommand(action, page) {
+    if (!state.remoteConnected) {
+      Notify.warning('Not connected to any presenter');
+      return;
+    }
+
+    peerManager.sendCommand({
+      action: action,
+      page: page
+    });
+  }
+
+  function showConnectionModal(conn, deviceName) {
+    document.getElementById('connection-modal-device').textContent = deviceName || 'Unknown Device';
+    document.getElementById('connection-modal').classList.remove('hidden');
+    Notify.sounds.request();
+  }
+
+  function updateDevicesList() {
+    var list = document.getElementById('devices-list');
+    var count = document.getElementById('device-count');
+    var deviceIds = Object.keys(state.devices);
+    count.textContent = deviceIds.length;
+
+    if (deviceIds.length === 0) {
+      list.innerHTML = '<div class="flex flex-col items-center justify-center gap-3 py-8 px-4 text-on-surf-var text-xs"><svg class="w-10 h-10 opacity-30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg><p>Waiting for connections...</p></div>';
+      return;
+    }
+
+    list.innerHTML = '';
+    deviceIds.forEach(function (id) {
+      var device = state.devices[id];
+      var initial = (device.name || '?')[0].toUpperCase();
+      var item = document.createElement('div');
+      item.className = 'flex items-center gap-3 px-3.5 py-3 rounded-lg bg-white/[0.03] animate-slide-in-right transition-colors hover:bg-white/[0.06]';
+      item.innerHTML =
+        '<div class="w-9 h-9 rounded-full bg-primary-cont flex items-center justify-center text-sm font-bold text-on-primary-cont flex-shrink-0">' + initial + '</div>' +
+        '<div class="flex-1 min-w-0">' +
+          '<div class="text-xs font-semibold text-on-surf mb-0.5 truncate">' + escapeHtml(device.name) + '</div>' +
+          '<div class="flex items-center gap-2 text-[11px] text-on-surf-var">' +
+            '<span class="flex items-center gap-0.5">' +
+              '<span class="w-1 h-1 rounded-full bg-tertiary"></span>' +
+              '<span class="w-1 h-1 rounded-full bg-tertiary"></span>' +
+              '<span class="w-1 h-1 rounded-full bg-tertiary"></span>' +
+            '</span>' +
+            '<span>Connected</span>' +
+          '</div>' +
+        '</div>' +
+        '<div class="flex gap-1">' +
+          '<button class="flex items-center justify-center w-7 h-7 rounded-md bg-transparent text-on-surf-var cursor-pointer transition-all hover:bg-error/[0.15] hover:text-error" data-peer="' + id + '" title="Remove device">' +
+            '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>' +
+          '</button>' +
+        '</div>';
+      list.appendChild(item);
+
+      var removeBtn = item.querySelector('button');
+      removeBtn.addEventListener('click', function () {
+        peerManager.removeRemote(this.dataset.peer);
+      });
+    });
+  }
+
+  var viewerHideTimer = null;
+
+  function showViewerBar() {
+    var bar = document.getElementById('viewer-bar');
+    var bottomBar = document.getElementById('viewer-bottom-bar');
+    if (bar) bar.classList.remove('hidden-bar');
+    if (bottomBar) bottomBar.classList.remove('hidden-bar');
+    resetViewerHideTimer();
+  }
+
+  function resetViewerHideTimer() {
+    if (viewerHideTimer) clearTimeout(viewerHideTimer);
+    viewerHideTimer = setTimeout(function () {
+      var bar = document.getElementById('viewer-bar');
+      var bottomBar = document.getElementById('viewer-bottom-bar');
+      if (bar) bar.classList.add('hidden-bar');
+      if (bottomBar) bottomBar.classList.add('hidden-bar');
+    }, 3000);
+  }
+
+  function setupViewerAutoHide() {
+    var viewer = document.getElementById('presentation-viewer');
+    if (!viewer) return;
+
+    viewer.addEventListener('mousemove', function () {
+      showViewerBar();
+    });
+
+    viewer.addEventListener('mouseenter', function () {
+      showViewerBar();
+    });
+  }
+
+  function setupViewerEvents() {
+    setupViewerAutoHide();
+
+    document.getElementById('viewer-exit-btn').addEventListener('click', function () {
+      if (UI.isFullscreen()) {
+        UI.exitFullscreen();
+      }
+      showScreen('presenter-dashboard');
+      setTimeout(function () {
+        showSlide(state.currentSlide);
+      }, 100);
+    });
+
+    document.getElementById('viewer-prev-btn').addEventListener('click', function () {
+      var r = getRenderer();
+      if (r.prevPage()) {
+        updateSlideInfo();
+        broadcastSlideState();
+        document.getElementById('viewer-current').textContent = state.currentSlide + 1;
+      }
+    });
+
+    document.getElementById('viewer-next-btn').addEventListener('click', function () {
+      var r = getRenderer();
+      if (r.nextPage()) {
+        updateSlideInfo();
+        broadcastSlideState();
+        document.getElementById('viewer-current').textContent = state.currentSlide + 1;
+      }
+    });
+
+    document.getElementById('viewer-nav-left').addEventListener('click', function () {
+      document.getElementById('viewer-prev-btn').click();
+    });
+
+    document.getElementById('viewer-nav-right').addEventListener('click', function () {
+      document.getElementById('viewer-next-btn').click();
+    });
+
+    document.getElementById('viewer-fullscreen-toggle').addEventListener('click', function () {
+      var viewerScreen = document.getElementById('presentation-viewer');
+      if (UI.isFullscreen()) {
+        UI.exitFullscreen();
+      } else {
+        UI.requestFullscreen(viewerScreen);
+      }
+    });
+
+    UI.addFullscreenListener(function () {
+      if (!UI.isFullscreen()) {
+        var viewer = document.getElementById('presentation-viewer');
+        if (viewer.classList.contains('active')) {
+          showScreen('presenter-dashboard');
+          setTimeout(function () {
+            showSlide(state.currentSlide);
+          }, 100);
+        }
+      } else {
+        showViewerBar();
+      }
+    });
+  }
+
+  function setupKeyboardShortcuts() {
+    document.addEventListener('keydown', function (e) {
+      var viewerActive = document.getElementById('presentation-viewer').classList.contains('active');
+      var remoteActive = document.getElementById('remote-control').classList.contains('active');
+      var presenterActive = document.getElementById('presenter-dashboard').classList.contains('active');
+
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ') {
+        e.preventDefault();
+        if (viewerActive) {
+          document.getElementById('viewer-next-btn').click();
+        } else if (presenterActive && state.totalSlides > 0) {
+          document.getElementById('next-slide-btn').click();
+        } else if (remoteActive) {
+          document.getElementById('remote-next-btn').click();
+        }
+      }
+
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (viewerActive) {
+          document.getElementById('viewer-prev-btn').click();
+        } else if (presenterActive && state.totalSlides > 0) {
+          document.getElementById('prev-slide-btn').click();
+        } else if (remoteActive) {
+          document.getElementById('remote-prev-btn').click();
+        }
+      }
+
+      if (e.key === 'Escape') {
+        if (viewerActive) {
+          document.getElementById('viewer-exit-btn').click();
+        }
+      }
+
+      if (e.key === 'f' || e.key === 'F') {
+        if (viewerActive) {
+          if (UI.isFullscreen()) {
+            UI.exitFullscreen();
+          } else {
+            UI.requestFullscreen(document.getElementById('presentation-viewer'));
+          }
+        }
+      }
+    });
+  }
+
+  function startQRScanner() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      Notify.warning('Camera not available on this device');
+      return;
+    }
+
+    var video = document.getElementById('scanner-video');
+    navigator.mediaDevices.getUserMedia({
+      video: { facingMode: 'environment' }
+    }).then(function (stream) {
+      video.srcObject = stream;
+      video.setAttribute('playsinline', true);
+      video.play();
+      scanForQR();
+    }).catch(function () {
+      Notify.error('Cannot access camera');
+    });
+  }
+
+  function scanForQR() {
+    var canvas = document.getElementById('scanner-canvas');
+    var video = document.getElementById('scanner-video');
+    var ctx = canvas.getContext('2d');
+    var scanning = true;
+
+    function scan() {
+      if (!scanning) return;
+      if (video.readyState === video.HAVE_ENOUGH_DATA) {
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+      }
+      requestAnimationFrame(scan);
+    }
+
+    scan();
+
+    // For simplicity, we don't implement full QR scanning in JS
+    // The user can manually enter the ID
+    setTimeout(function () {
+      scanning = false;
+    }, 60000);
+
+    // Store for cleanup
+    window._qrScannerCleanup = function () {
+      scanning = false;
+    };
+  }
+
+  function stopQRScanner() {
+    var video = document.getElementById('scanner-video');
+    if (video && video.srcObject) {
+      var tracks = video.srcObject.getTracks();
+      tracks.forEach(function (t) { t.stop(); });
+      video.srcObject = null;
+    }
+    if (window._qrScannerCleanup) {
+      window._qrScannerCleanup();
+      window._qrScannerCleanup = null;
+    }
+  }
+
+  // Touch feedback for mobile
+  document.addEventListener('touchstart', function (e) {
+    var target = e.target.closest('button, .role-card');
+    if (target) {
+      target.classList.add('touch-active');
+    }
+  }, { passive: true });
+
+  document.addEventListener('touchend', function (e) {
+    var target = e.target.closest('button, .role-card');
+    if (target) {
+      setTimeout(function () {
+        target.classList.remove('touch-active');
+      }, 150);
+    }
+  }, { passive: true });
+
+  // Swipe gesture detection for remote
+  var swipeStartX = 0;
+  var swipeStartY = 0;
+
+  document.addEventListener('touchstart', function (e) {
+    var remoteCtrl = document.getElementById('remote-control');
+    if (!remoteCtrl.classList.contains('active')) return;
+    var touch = e.touches[0];
+    swipeStartX = touch.clientX;
+    swipeStartY = touch.clientY;
+  }, { passive: true });
+
+  document.addEventListener('touchend', function (e) {
+    var remoteCtrl = document.getElementById('remote-control');
+    if (!remoteCtrl.classList.contains('active') || !swipeStartX) return;
+
+    var touch = e.changedTouches[0];
+    var dx = touch.clientX - swipeStartX;
+    var dy = touch.clientY - swipeStartY;
+
+    if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 50) {
+      if (dx < 0) {
+        document.getElementById('remote-next-btn').click();
+      } else {
+        document.getElementById('remote-prev-btn').click();
+      }
+      UI.vibrate(10);
+    }
+
+    swipeStartX = 0;
+    swipeStartY = 0;
+  }, { passive: true });
+
+  function escapeHtml(str) {
+    var div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  function fallbackCopy(text) {
+    var textarea = document.createElement('textarea');
+    textarea.value = text;
+    textarea.style.position = 'fixed';
+    textarea.style.opacity = '0';
+    document.body.appendChild(textarea);
+    textarea.select();
+    try {
+      document.execCommand('copy');
+      Notify.success('Room ID copied!');
+    } catch (e) {
+      Notify.error('Failed to copy');
+    }
+    document.body.removeChild(textarea);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+
+})();
+  </script>
+</body>
+</html>
